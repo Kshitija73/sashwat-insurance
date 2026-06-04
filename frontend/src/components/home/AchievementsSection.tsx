@@ -1,13 +1,25 @@
 import { motion } from 'framer-motion';
 import { Users, Award, TrendingUp, Shield } from 'lucide-react';
-import CountUp from 'react-countup';
-import { useInView } from 'react-intersection-observer';
+import { useState, useEffect } from 'react';
 
 const AchievementsSection = () => {
-  const { ref, inView } = useInView({
-    threshold: 0.3,
-    triggerOnce: true,
-  });
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    const element = document.getElementById('achievements');
+    if (element) observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
 
   const achievements = [
     {
@@ -44,8 +56,15 @@ const AchievementsSection = () => {
     },
   ];
 
+  const formatNumber = (num: number, suffix: string) => {
+    if (!inView) return '0' + suffix;
+    if (suffix === '%') return num.toFixed(1) + suffix;
+    if (suffix === ' Cr') return num.toLocaleString() + suffix;
+    return num.toLocaleString() + suffix;
+  };
+
   return (
-    <section ref={ref} className="py-20 bg-gray-900 text-white relative overflow-hidden">
+    <section id="achievements" className="py-20 bg-gray-900 text-white relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
@@ -89,15 +108,7 @@ const AchievementsSection = () => {
 
                 {/* Value */}
                 <div className="text-5xl font-bold mb-2">
-                  {inView && (
-                    <CountUp
-                      end={achievement.value}
-                      duration={2.5}
-                      separator=","
-                      decimals={achievement.suffix === '%' ? 1 : 0}
-                      suffix={achievement.suffix}
-                    />
-                  )}
+                  {formatNumber(achievement.value, achievement.suffix)}
                 </div>
 
                 {/* Label */}
